@@ -4,7 +4,7 @@ import {
   ChevronRight, CircleDollarSign, GraduationCap, Lightbulb, Menu, Moon,
   ShieldCheck, Sparkles, Sun, Wallet, X
 } from 'lucide-react';
-
+import Conteudo from './Conteudo.jsx';
 const navItems = [
   ['Início', '#inicio'], ['Sobre', '#sobre'], ['Conteúdo', '#conteudo'],
   ['Questionário', '#questionario'], ['Resultados', '#resultados']
@@ -84,18 +84,7 @@ function App() {
           </div>
         </section>
 
-        <section className="content-section" id="conteudo">
-          <div className="section-wrap">
-            <div className="section-kicker">02 / CONTEÚDO</div>
-            <div className="section-heading-row"><div><h2>Inteligência artificial no <span>seu dia a dia.</span></h2><p>Conheça formas práticas de usar a tecnologia como apoio à sua organização financeira.</p></div><span className="heading-decoration"><BrainCircuit size={35} /></span></div>
-            <div className="topic-grid">
-              <article className="topic-card topic-featured"><div className="topic-top"><span className="topic-icon"><Wallet /></span><span className="topic-number">01</span></div><h3>Organização financeira</h3><p>Use ferramentas digitais para categorizar despesas, visualizar hábitos de consumo e estruturar um orçamento.</p><span className="topic-tag">Planejamento</span></article>
-              <article className="topic-card"><div className="topic-top"><span className="topic-icon"><BarChart3 /></span><span className="topic-number">02</span></div><h3>Análise de gastos</h3><p>Aprenda a interpretar informações financeiras e identificar oportunidades de melhorar seu planejamento.</p><span className="topic-tag">Análise</span></article>
-              <article className="topic-card"><div className="topic-top"><span className="topic-icon"><BrainCircuit /></span><span className="topic-number">03</span></div><h3>IA como assistente</h3><p>Descubra como fazer perguntas melhores e utilizar assistentes de IA como apoio à educação financeira.</p><span className="topic-tag">Inteligência artificial</span></article>
-            </div>
-            <div className="notice"><ShieldCheck size={19} /><p><b>Importante:</b> a IA pode apoiar seu aprendizado, mas não substitui análise crítica nem orientação profissional. Nunca compartilhe senhas ou dados bancários sensíveis.</p></div>
-          </div>
-        </section>
+        <Conteudo />
 
         <section className="survey-section section-wrap" id="questionario">
           <div className="section-kicker">03 / PARTICIPE</div>
