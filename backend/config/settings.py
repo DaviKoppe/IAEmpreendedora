@@ -79,6 +79,10 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
+# Permite o envio do cookie CSRF entre origens diferentes.
+CSRF_COOKIE_SAMESITE = "None"
+CSRF_COOKIE_SECURE = True
+
 
 ROOT_URLCONF = "config.urls"
 
