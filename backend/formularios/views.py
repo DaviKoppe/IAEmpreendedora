@@ -7,6 +7,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from .estatisticas import obter_indicadores
 from .persistencia import salvar_respostas
 from .validators import validar_respostas
+from django.middleware.csrf import get_token
 
 
 def status(request):
@@ -16,8 +17,10 @@ def status(request):
 @require_GET
 @ensure_csrf_cookie
 def csrf(request):
-    """Gera o cookie necessário para proteção CSRF."""
-    return JsonResponse({"status": "ok"})
+    return JsonResponse({
+        "status": "ok",
+        "csrfToken": get_token(request)
+    })
 
 
 @require_POST

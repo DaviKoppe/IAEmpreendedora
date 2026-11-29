@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const API_URL = `${API_BASE_URL}/api/questionario/`;
 const CSRF_URL = `${API_BASE_URL}/api/csrf/`;
@@ -182,14 +183,15 @@ function Questionario({ onEnviado }) {
         throw new Error('Não foi possível obter a proteção CSRF do servidor.');
       }
 
-      // Recupera o token armazenado no cookie.
-      const csrfToken = obterCookie('csrftoken');
+      // Recupera o token enviado pelo Django na resposta.
+      const dadosCSRF = await respostaCSRF.json();
+      const csrfToken = dadosCSRF.csrfToken;
 
-      if (!csrfToken) {
+        if (!csrfToken) {
         throw new Error(
-          'Não foi possível obter o token de segurança CSRF.'
+            'Não foi possível obter o token de segurança CSRF.'
         );
-      }
+        }
 
       // Envia as respostas com o token CSRF.
       const resposta = await fetch(API_URL, {
