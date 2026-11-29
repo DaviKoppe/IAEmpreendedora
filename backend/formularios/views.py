@@ -1,9 +1,10 @@
 """Visões HTTP do aplicativo de formulários."""
 import json
-
+from datetime import date
 from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-
+from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.csrf import ensure_csrf_cookie
+from .estatisticas import obter_indicadores
 from .persistencia import salvar_respostas
 from .validators import validar_respostas
 
@@ -11,6 +12,12 @@ from .validators import validar_respostas
 def status(request):
     """Informa que a API está disponível."""
     return JsonResponse({"status": "ok", "mensagem": "API do IAEmpreendedora funcionando."})
+
+@require_GET
+@ensure_csrf_cookie
+def csrf(request):
+    """Gera o cookie necessário para proteção CSRF."""
+    return JsonResponse({"status": "ok"})
 
 
 @require_POST
@@ -40,3 +47,38 @@ def enviar_questionario(request):
         },
         status=201,
     )
+
+@require_GET
+def dashboard(request):
+    """Retorna os indicadores estatísticos do dashboard."""
+    try:
+        inicio = (
+            date.fromisoformat(request.GET["inicio"])
+            if "inicio" in request.GET
+            else None
+        )
+        fim = (
+            date.fromisoformat(request.GET["fim"])
+            if "fim" in request.GET
+            else None
+        )
+    except ValueError:
+        return JsonResponse(
+            {
+                "status": "erro",
+                "mensagem": "As datas devem estar no formato AAAA-MM-DD.",
+            },
+            status=400,
+        )
+
+    if inicio and fim and inicio > fim:
+        return JsonResponse(
+            {
+                "status": "erro",
+                "mensagem": "A data inicial não pode ser posterior à data final.",
+            },
+            status=400,
+        )
+
+    indicadores = obter_indicadores(inicio, fim)
+    return JsonResponse(indicadores)
