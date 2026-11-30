@@ -79,6 +79,7 @@ class RespostaQuestionario(models.Model):
     confianca_ia = criar_campo_alternativa("confianca_ia", "confiança na IA")
     interesse_ia = criar_campo_alternativa("interesse_ia", "interesse na IA")
     feedback = models.TextField("feedback", blank=True, default="")
+    is_test_data = models.BooleanField("dado de teste", default=False, db_index=True)
     criado_em = models.DateTimeField(
         "enviado em",
         auto_now_add=True,
