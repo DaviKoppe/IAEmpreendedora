@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Questionario from './Questionario';
+import Comentarios from './Comentarios';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BrainCircuit,
   CircleDollarSign, GraduationCap, Lightbulb, Menu, Moon,
@@ -18,14 +19,15 @@ import {
   Line
 } from 'recharts';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8000' : '');
 
 const navItems = [
   ['Início', '#inicio'],
   ['Sobre', '#sobre'],
   ['Conteúdo', '#conteudo'],
   ['Questionário', '#questionario'],
-  ['Resultados', '#resultados']
+  ['Resultados', '#resultados'],
+  ['Comentários', '/comentarios']
 ];
 
 // Componente para gráficos de barras
@@ -122,7 +124,7 @@ function GraficoEvolucao({ titulo, dados }) {
   );
 }
 
-function App() {
+function HomePage() {
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('ia-empreendedora-theme') || 'light';
@@ -547,6 +549,11 @@ function App() {
       </footer>
     </div>
   );
+}
+
+function App() {
+  const caminho = window.location.pathname.replace(/\/+$/, '') || '/';
+  return caminho === '/comentarios' ? <Comentarios /> : <HomePage />;
 }
 
 export default App;

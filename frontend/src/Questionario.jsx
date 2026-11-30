@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8000' : '');
 const API_URL = `${API_BASE_URL}/api/questionario/`;
 const CSRF_URL = `${API_BASE_URL}/api/csrf/`;
 
@@ -347,6 +347,9 @@ function Questionario({ onEnviado }) {
 
             <small className="character-count">
               {respostas.feedback.length}/1000 caracteres
+            </small>
+            <small className="feedback-public-notice">
+              Seu comentário poderá ser exibido publicamente na página Comentários. Não inclua dados pessoais.
             </small>
           </div>
 

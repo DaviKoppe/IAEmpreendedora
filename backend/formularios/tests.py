@@ -4,6 +4,8 @@ import json
 from django.test import TestCase
 from django.urls import reverse
 
+from .models import RespostaQuestionario
+
 
 class StatusApiTests(TestCase):
     def test_status_retorna_resposta_de_sucesso(self):
@@ -151,3 +153,47 @@ class CorsApiTests(TestCase):
         )
 
         self.assertNotIn("Access-Control-Allow-Origin", resposta.headers)
+
+
+class ComentariosApiTests(TestCase):
+    def setUp(self):
+        self.url = reverse("comentarios")
+
+    def criar_resposta(self, feedback):
+        return RespostaQuestionario.objects.create(
+            faixa_etaria="18 a 24 anos",
+            conhecimento_financeiro="Moderado",
+            ferramenta_financeira="Planilhas",
+            uso_ia="Algumas vezes",
+            uso_ia_financas="Tirar dúvidas financeiras",
+            confianca_ia="Confiança moderada",
+            interesse_ia="Sim",
+            feedback=feedback,
+        )
+
+    def test_retorna_comentarios_enviados(self):
+        self.criar_resposta("Uma ótima iniciativa!")
+        self.criar_resposta("Poderia ter mais exemplos práticos.")
+        resposta = self.client.get(self.url)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            set(resposta.json()["comentarios"]),
+            {"Uma ótima iniciativa!", "Poderia ter mais exemplos práticos."},
+        )
+
+    def test_omite_feedback_vazio(self):
+        self.criar_resposta("")
+        self.criar_resposta("Comentário visível.")
+        resposta = self.client.get(self.url)
+        self.assertEqual(resposta.json()["comentarios"], ["Comentário visível."])
+
+    def test_omite_feedback_vazio_ou_com_apenas_espacos(self):
+        self.criar_resposta("")
+        self.criar_resposta("   ")
+        self.criar_resposta("Comentário visível.")
+        resposta = self.client.get(self.url)
+        self.assertEqual(resposta.json()["comentarios"], ["Comentário visível."])
+
+    def test_rejeita_metodo_post(self):
+        resposta = self.client.post(self.url)
+        self.assertEqual(resposta.status_code, 405)

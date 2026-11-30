@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -11,12 +12,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # no ambiente (por exemplo, no painel do Render) têm prioridade.
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "chave-temporaria-apenas-para-desenvolvimento",
-)
+EM_RENDER = os.environ.get("RENDER") == "true"
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if EM_RENDER:
+        raise ImproperlyConfigured(
+            "A variável DJANGO_SECRET_KEY não foi definida. Configure uma "
+            "chave secreta nas variáveis de ambiente do serviço no Render."
+        )
+    SECRET_KEY = "chave-temporaria-apenas-para-desenvolvimento"
+
+DEBUG = os.environ.get("DJANGO_DEBUG", "0" if EM_RENDER else "1") == "1"
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
@@ -36,6 +43,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -79,10 +87,14 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
-# Permite o envio do cookie CSRF entre origens diferentes.
-CSRF_COOKIE_SAMESITE = "None"
-CSRF_COOKIE_SECURE = True
+# O frontend será servido pela Vercel com proxy /api, mantendo as requisições
+# na mesma origem do navegador. Lax evita depender de cookies third-party.
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SECURE = EM_RENDER
+SESSION_COOKIE_SECURE = EM_RENDER
 
+# O Render termina HTTPS no proxy e encaminha o protocolo original neste header.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 ROOT_URLCONF = "config.urls"
 
@@ -104,32 +116,36 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# SQLite em todos os ambientes. O caminho do arquivo pode ser definido
-# pela variável SQLITE_DB_PATH (em produção, apontando para um disco
-# persistente). Sem a variável, usa backend/db.sqlite3. Caminhos
-# relativos são resolvidos a partir da pasta backend/.
-caminho_banco = os.environ.get("SQLITE_DB_PATH", "").strip()
+# Em produção, o Render fornece DATABASE_URL para conectar ao PostgreSQL.
+# Localmente, sem essa variável, o projeto continua usando SQLite.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
-# O Render sempre define RENDER=true. Lá, a variável é obrigatória:
-# sem ela, o banco seria criado no sistema de arquivos temporário do
-# serviço e as respostas seriam apagadas a cada deploy ou reinício.
-if not caminho_banco and os.environ.get("RENDER") == "true":
-    raise ImproperlyConfigured(
-        "A variável SQLITE_DB_PATH não foi definida. No Render, ela deve "
-        "apontar para um arquivo no disco persistente, por exemplo "
-        "/var/data/db.sqlite3. Veja backend/BANCO_DE_DADOS.md."
-    )
-
-SQLITE_DB_PATH = Path(caminho_banco or "db.sqlite3")
-if not SQLITE_DB_PATH.is_absolute():
-    SQLITE_DB_PATH = BASE_DIR / SQLITE_DB_PATH
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": SQLITE_DB_PATH,
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
     }
-}
+elif os.environ.get("RENDER") == "true":
+    raise ImproperlyConfigured(
+        "A variável DATABASE_URL não foi definida. Configure a URL interna "
+        "do PostgreSQL nas variáveis de ambiente do serviço no Render."
+    )
+else:
+    # Mantém o banco SQLite para desenvolvimento local.
+    caminho_banco = os.environ.get("SQLITE_DB_PATH", "").strip()
+    SQLITE_DB_PATH = Path(caminho_banco or "db.sqlite3")
+    if not SQLITE_DB_PATH.is_absolute():
+        SQLITE_DB_PATH = BASE_DIR / SQLITE_DB_PATH
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": SQLITE_DB_PATH,
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = []
 
@@ -138,7 +154,18 @@ TIME_ZONE = "America/Sao_Paulo"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGGING = {
