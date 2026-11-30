@@ -3,7 +3,7 @@ import json
 from datetime import date
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import ensure_csrf_cookie, csrf_exempt
 from .estatisticas import obter_indicadores
 from .persistencia import salvar_respostas
 from .models import RespostaQuestionario
@@ -24,9 +24,10 @@ def csrf(request):
     })
 
 
+@csrf_exempt
 @require_POST
 def enviar_questionario(request):
-    """Valida as respostas enviadas pelo formulário e as armazena no banco."""
+    """Valida as respostas públicas e anônimas e as armazena no banco."""
     try:
         dados = json.loads(request.body)
     except (json.JSONDecodeError, UnicodeDecodeError):
