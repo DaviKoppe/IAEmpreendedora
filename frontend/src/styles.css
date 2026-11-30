@@ -493,3 +493,38 @@
   .comment-card { padding: 22px; }
   .comments-navigation { display: none; }
 }
+
+
+/* Ajustes de legibilidade: amplia textos auxiliares, navegação e gráficos. */
+.navigation a { font-size: 14px; }
+.theme-toggle, .icon-button { font-size: 13px; }
+.eyebrow, .section-kicker, .panel-label { font-size: 11px; }
+.card-label, .placeholder-chart-head, .survey-side-label { font-size: 11px; }
+.chart-caption { font-size: 12px; }
+.floating-chip { font-size: 13px; }
+.art-caption, .hero-note { font-size: 12px; }
+.intro-text p, .section-heading-row p, .topic-card p,
+.survey-copy p, .results-copy p { font-size: 15px; }
+.value-card p { font-size: 14px; }
+.topic-tag { font-size: 11px; }
+.notice p { font-size: 13px; }
+.coming-soon { font-size: 12px; }
+.survey-copy p, .results-copy p { font-size: 14px; }
+.footer>span, .footer>a:last-child { font-size: 12px; }
+.dashboard-metric span { font-size: 14px; }
+.dashboard-card h3 { font-size: 19px; }
+.dashboard-heading p { font-size: 16px; line-height: 1.75; }
+.dashboard-message, .dashboard-empty-panel p { font-size: 15px; }
+.comments-heading p { font-size: 16px; }
+.comment-card blockquote { font-size: 16px; line-height: 1.75; }
+.feedback-public-notice { font-size: 13px; }
+@media(max-width:900px) {
+  .navigation a { font-size: 13px; }
+}
+@media(max-width:700px) {
+  .eyebrow { font-size: 10px; }
+  .hero-lead, .intro-text p, .section-heading-row p,
+  .topic-card p, .survey-copy p, .results-copy p { font-size: 14px; }
+  .notice p { font-size: 13px; }
+  .footer>span, .footer>a:last-child { font-size: 12px; }
+}
