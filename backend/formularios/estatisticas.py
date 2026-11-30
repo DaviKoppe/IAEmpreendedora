@@ -109,7 +109,8 @@ def obter_indicadores(
     fim: date | None = None,
 ) -> dict[str, Any]:
     """Reúne todos os indicadores para o dashboard."""
-    respostas = filtrar_periodo(inicio, fim)
+    todas_respostas = filtrar_periodo(inicio, fim)
+    respostas = todas_respostas.filter(is_test_data=False)
 
     return {
         "total_questionarios": respostas.count(),
@@ -132,6 +133,7 @@ def obter_indicadores(
             respostas, "interesse_ia"
         ),
         "feedbacks": contar_feedbacks(respostas),
-        "evolucao_diaria": evoluir_respostas(respostas),
+        # Inclui registros sintéticos somente na série diária para testar o gráfico.
+        "evolucao_diaria": evoluir_respostas(todas_respostas),
         "evolucao_mensal": evoluir_respostas(respostas, TruncMonth),
     }
