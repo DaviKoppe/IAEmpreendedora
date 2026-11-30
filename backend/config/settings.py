@@ -12,12 +12,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # no ambiente (por exemplo, no painel do Render) têm prioridade.
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "chave-temporaria-apenas-para-desenvolvimento",
-)
+EM_RENDER = os.environ.get("RENDER") == "true"
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if EM_RENDER:
+        raise ImproperlyConfigured(
+            "A variável DJANGO_SECRET_KEY não foi definida. Configure uma "
+            "chave secreta nas variáveis de ambiente do serviço no Render."
+        )
+    SECRET_KEY = "chave-temporaria-apenas-para-desenvolvimento"
+
+DEBUG = os.environ.get("DJANGO_DEBUG", "0" if EM_RENDER else "1") == "1"
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
