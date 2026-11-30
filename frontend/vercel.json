@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/comentarios",
+      "destination": "/index.html"
+    }
+  ]
+}
