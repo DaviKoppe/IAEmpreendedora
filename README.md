@@ -12,7 +12,7 @@ O projeto contará com conteúdo educativo, formulário de participação, indic
 
 - Frontend: React
 - Backend: Python e Django
-- Banco de dados: SQLite
+- Banco de dados: PostgreSQL em produção (Render); SQLite como alternativa local
 
 ## Executar o backend
 
@@ -65,8 +65,8 @@ Requisitos: Python 3.11 ou superior e Git.
    cp .env.example .env
    ```
 
-5. Aplique as migrações (cria o banco `backend/db.sqlite3`) e inicie o
-   servidor:
+5. Aplique as migrações e inicie o servidor. Sem DATABASE_URL, o ambiente
+   local utiliza backend/db.sqlite3; com DATABASE_URL, utiliza PostgreSQL:
 
    ```bash
    python manage.py migrate
@@ -109,29 +109,19 @@ backend/
 | Documento | Conteúdo |
 |---|---|
 | [`backend/API.md`](backend/API.md) | endpoints, campos, alternativas aceitas e respostas da API |
-| [`backend/BANCO_DE_DADOS.md`](backend/BANCO_DE_DADOS.md) | configuração do SQLite, modelo entidade-relacionamento, dicionário de dados, regras de integridade, gravação, consultas para o dashboard e hospedagem no Render |
+| [backend/BANCO_DE_DADOS.md](backend/BANCO_DE_DADOS.md) | configuração PostgreSQL/SQLite, modelo de dados, migrations, indicadores, deploy e backup no Render |
 
-O projeto utiliza SQLite em todos os ambientes. Por padrão, o banco fica em
-`backend/db.sqlite3`; em produção, o caminho é definido pela variável
-`SQLITE_DB_PATH`.
+Em produção no Render, o Django conecta ao PostgreSQL pela variável
+DATABASE_URL. Localmente, se DATABASE_URL não estiver definida, o projeto
+usa SQLite em backend/db.sqlite3 (ou o caminho opcional SQLITE_DB_PATH).
 
-## Pendências de integração e produção
+## Produção no Render
 
-- **CSRF (frontend e API):** o Django exige token CSRF em requisições
-  `POST`. Os testes automatizados não aplicam essa verificação, mas, com o
-  servidor em execução, o envio do questionário feito pelo navegador sem o
-  token recebe HTTP `403` e não é gravado. A solução precisa ser definida
-  na integração entre o formulário e a API.
-- **Armazenamento persistente:** no Render, o banco precisa ficar em um
-  disco persistente, que só existe nos planos pagos. No plano gratuito,
-  todas as respostas são perdidas a cada deploy ou reinício.
-- **Configurações de produção:** servidor de aplicação, arquivos estáticos
-  do Django Admin, HTTPS, variáveis de ambiente, criação do usuário
-  administrativo e backup. Veja "Produção no Render" em
-  `BANCO_DE_DADOS.md`.
+O serviço web usa PostgreSQL externo ao sistema de arquivos efêmero do Render. Configure DATABASE_URL com a URL do banco PostgreSQL (preferencialmente a Internal Database URL quando os serviços estão na mesma região). O plano Free do Web Service não oferece Shell/SSH, mas pode acessar o PostgreSQL.
 
+**Atenção:** o PostgreSQL Free do Render expira após 30 dias, tem limite de 1 GB e não oferece backups gerenciados. Faça cópias externas periódicas com pg_dump ou utilize um plano que atenda à necessidade de retenção. Consulte backend/BANCO_DE_DADOS.md antes de operar o banco.
 
-## Executar o frontend
+## Executar o frontend/
 
 Requisitos: Node.js 18 ou superior e npm.
 
@@ -141,6 +131,6 @@ npm install
 npm run dev
 ```
 
-O frontend React/Vite apresenta as seções Início, Sobre, Conteúdo, Questionário (reserva para a etapa R3) e Resultados (reserva para os gráficos da etapa R5). A preferência entre tema claro e escuro é salva no navegador.
+O frontend React/Vite apresenta as seções Início, Sobre, Conteúdo, Questionário, Resultados e uma página dedicada aos comentários. A preferência entre tema claro e escuro é salva no navegador.
 
-Consulte [frontend/README.md](frontend/README.md) para mais detalhes. O formulário e os gráficos ainda dependem da integração com a API e com os dados da pesquisa.
+Consulte [frontend/README.md](frontend/README.md) para mais detalhes.
