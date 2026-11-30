@@ -43,6 +43,7 @@ def inserir_amostra(apps, schema_editor):
     Resposta.objects.using(banco).exclude(feedback="").update(feedback="")
 
     respostas = []
+    datas_respostas = []
     indice = 0
     for dia, quantidade in AMOSTRA:
         for _ in range(quantidade):
@@ -56,11 +57,14 @@ def inserir_amostra(apps, schema_editor):
                 interesse_ia="Sim",
                 feedback="[DADO DE TESTE] " + COMENTARIOS[indice],
                 is_test_data=True,
-                criado_em=timezone.make_aware(datetime.combine(dia, time(12, 0))),
             ))
+            datas_respostas.append(timezone.make_aware(datetime.combine(dia, time(12, 0))))
             indice += 1
 
     Resposta.objects.using(banco).bulk_create(respostas)
+    # auto_now_add sobrescreve datas passadas durante bulk_create; atualiza depois.
+    for resposta, criado_em in zip(respostas, datas_respostas):
+        Resposta.objects.using(banco).filter(pk=resposta.pk).update(criado_em=criado_em)
     criadas = list(Resposta.objects.using(banco).filter(is_test_data=True).order_by("-id")[:len(respostas)])
     Beneficio.objects.using(banco).bulk_create([
         Beneficio(resposta=resposta, beneficio="Organização de gastos")
