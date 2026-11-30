@@ -71,7 +71,7 @@ export default function Comentarios() {
         <div className="comments-heading">
           <span className="comments-heading-icon"><MessageSquareQuote size={24} /></span>
           <h1>O que vocês <span>acharam?</span></h1>
-          <p>Opiniões e sugestões compartilhadas por quem participou do questionário.</p>
+          <p>Exemplos de comentários para demonstrar a página e testar sua apresentação.</p>
         </div>
 
         {carregando && <div className="dashboard-message">Carregando comentários...</div>}
