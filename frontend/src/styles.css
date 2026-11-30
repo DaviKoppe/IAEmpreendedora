@@ -528,3 +528,77 @@
   .notice p { font-size: 13px; }
   .footer>span, .footer>a:last-child { font-size: 12px; }
 }
+
+/* Ajuste final de legibilidade para apresentação em tela/projetor. */
+.eyebrow,
+.section-kicker,
+.panel-label,
+.card-label,
+.placeholder-chart-head,
+.survey-side-label,
+.question-heading > span,
+.progress-info,
+.topic-tag,
+.coming-soon {
+  font-size: 13px;
+}
+
+.hero-note,
+.art-caption,
+.chart-caption,
+.value-card p,
+.topic-card p,
+.notice p,
+.question-heading small,
+.character-count,
+.feedback-public-notice,
+.question-message,
+.question-option,
+.question-submit,
+.dashboard-metric span,
+.dashboard-message,
+.dashboard-empty-panel p,
+.comments-heading p,
+.comment-card blockquote {
+  font-size: 15px;
+}
+
+.intro-text p,
+.section-heading-row p,
+.survey-copy p,
+.results-copy p,
+.dashboard-heading p {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.navigation a,
+.theme-toggle,
+.icon-button,
+.footer > span,
+.footer > a:last-child {
+  font-size: 14px;
+}
+
+/* Rótulos dos gráficos também precisam continuar legíveis à distância. */
+.recharts-cartesian-axis-tick-value {
+  font-size: 14px !important;
+}
+
+@media (max-width: 700px) {
+  .intro-text p,
+  .section-heading-row p,
+  .survey-copy p,
+  .results-copy p,
+  .dashboard-heading p {
+    font-size: 15px;
+  }
+
+  .question-option,
+  .question-heading small,
+  .feedback-public-notice,
+  .dashboard-message,
+  .dashboard-empty-panel p {
+    font-size: 14px;
+  }
+}
