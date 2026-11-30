@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -83,7 +84,6 @@ CSRF_TRUSTED_ORIGINS = [
 CSRF_COOKIE_SAMESITE = "None"
 CSRF_COOKIE_SECURE = True
 
-
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
@@ -104,32 +104,36 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# SQLite em todos os ambientes. O caminho do arquivo pode ser definido
-# pela variável SQLITE_DB_PATH (em produção, apontando para um disco
-# persistente). Sem a variável, usa backend/db.sqlite3. Caminhos
-# relativos são resolvidos a partir da pasta backend/.
-caminho_banco = os.environ.get("SQLITE_DB_PATH", "").strip()
+# Em produção, o Render fornece DATABASE_URL para conectar ao PostgreSQL.
+# Localmente, sem essa variável, o projeto continua usando SQLite.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
-# O Render sempre define RENDER=true. Lá, a variável é obrigatória:
-# sem ela, o banco seria criado no sistema de arquivos temporário do
-# serviço e as respostas seriam apagadas a cada deploy ou reinício.
-if not caminho_banco and os.environ.get("RENDER") == "true":
-    raise ImproperlyConfigured(
-        "A variável SQLITE_DB_PATH não foi definida. No Render, ela deve "
-        "apontar para um arquivo no disco persistente, por exemplo "
-        "/var/data/db.sqlite3. Veja backend/BANCO_DE_DADOS.md."
-    )
-
-SQLITE_DB_PATH = Path(caminho_banco or "db.sqlite3")
-if not SQLITE_DB_PATH.is_absolute():
-    SQLITE_DB_PATH = BASE_DIR / SQLITE_DB_PATH
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": SQLITE_DB_PATH,
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
     }
-}
+elif os.environ.get("RENDER") == "true":
+    raise ImproperlyConfigured(
+        "A variável DATABASE_URL não foi definida. Configure a URL interna "
+        "do PostgreSQL nas variáveis de ambiente do serviço no Render."
+    )
+else:
+    # Mantém o banco SQLite para desenvolvimento local.
+    caminho_banco = os.environ.get("SQLITE_DB_PATH", "").strip()
+    SQLITE_DB_PATH = Path(caminho_banco or "db.sqlite3")
+    if not SQLITE_DB_PATH.is_absolute():
+        SQLITE_DB_PATH = BASE_DIR / SQLITE_DB_PATH
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": SQLITE_DB_PATH,
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = []
 
