@@ -187,6 +187,13 @@ class ComentariosApiTests(TestCase):
         resposta = self.client.get(self.url)
         self.assertEqual(resposta.json()["comentarios"], ["Comentário visível."])
 
+    def test_omite_feedback_vazio_ou_com_apenas_espacos(self):
+        self.criar_resposta("")
+        self.criar_resposta("   ")
+        self.criar_resposta("Comentário visível.")
+        resposta = self.client.get(self.url)
+        self.assertEqual(resposta.json()["comentarios"], ["Comentário visível."])
+
     def test_rejeita_metodo_post(self):
         resposta = self.client.post(self.url)
         self.assertEqual(resposta.status_code, 405)
