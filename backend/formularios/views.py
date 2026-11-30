@@ -93,7 +93,7 @@ def comentarios(request):
     """Retorna os comentários não vazios enviados pelos participantes."""
     comentarios_publicos = (
         RespostaQuestionario.objects
-        .filter(feedback__regex=r"\\S")
+        .filter(feedback__regex=r"\S")
         .order_by("-criado_em")
         .values_list("feedback", flat=True)
     )
