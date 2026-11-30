@@ -348,6 +348,9 @@ function Questionario({ onEnviado }) {
             <small className="character-count">
               {respostas.feedback.length}/1000 caracteres
             </small>
+            <small className="feedback-public-notice">
+              Seu comentário poderá ser exibido publicamente na página Comentários. Não inclua dados pessoais.
+            </small>
           </div>
 
           {erro && (

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Questionario from './Questionario';
+import Comentarios from './Comentarios';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BrainCircuit,
   CircleDollarSign, GraduationCap, Lightbulb, Menu, Moon,
@@ -25,7 +26,8 @@ const navItems = [
   ['Sobre', '#sobre'],
   ['Conteúdo', '#conteudo'],
   ['Questionário', '#questionario'],
-  ['Resultados', '#resultados']
+  ['Resultados', '#resultados'],
+  ['Comentários', '/comentarios']
 ];
 
 // Componente para gráficos de barras
@@ -122,7 +124,7 @@ function GraficoEvolucao({ titulo, dados }) {
   );
 }
 
-function App() {
+function HomePage() {
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('ia-empreendedora-theme') || 'light';
@@ -547,6 +549,11 @@ function App() {
       </footer>
     </div>
   );
+}
+
+function App() {
+  const caminho = window.location.pathname.replace(/\/+$/, '') || '/';
+  return caminho === '/comentarios' ? <Comentarios /> : <HomePage />;
 }
 
 export default App;

@@ -6,6 +6,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
 from .estatisticas import obter_indicadores
 from .persistencia import salvar_respostas
+from .models import RespostaQuestionario
 from .validators import validar_respostas
 from django.middleware.csrf import get_token
 
@@ -85,3 +86,15 @@ def dashboard(request):
 
     indicadores = obter_indicadores(inicio, fim)
     return JsonResponse(indicadores)
+
+
+@require_GET
+def comentarios(request):
+    """Retorna os comentários não vazios enviados pelos participantes."""
+    comentarios_publicos = (
+        RespostaQuestionario.objects
+        .exclude(feedback="")
+        .order_by("-criado_em")
+        .values_list("feedback", flat=True)
+    )
+    return JsonResponse({"comentarios": list(comentarios_publicos)})
