@@ -432,7 +432,8 @@ function HomePage() {
             <h2>O que os dados nos mostram?</h2>
             <p>
               Confira os resultados da pesquisa sobre educação financeira
-              e inteligência artificial.
+              e inteligência artificial. A evolução diária inclui uma amostra
+              de demonstração; os demais indicadores consideram apenas respostas reais.
             </p>
           </div>
 
