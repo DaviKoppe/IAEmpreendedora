@@ -155,6 +155,6 @@ if (!resposta.ok) {
 
 ## Observação sobre o armazenamento
 
-As respostas válidas são armazenadas no banco de dados SQLite. A gravação acontece somente depois da validação e é atômica: o questionário e os benefícios selecionados são salvos juntos, ou nada é salvo. Respostas inválidas (HTTP `400`) não são armazenadas.
+As respostas válidas são armazenadas no PostgreSQL em produção (Render) e, por padrão, em SQLite no ambiente local. A gravação acontece somente depois da validação e é atômica: o questionário e os benefícios selecionados são salvos juntos, ou nada é salvo. Respostas inválidas (HTTP `400`) não são armazenadas. A conexão de produção é configurada pela variável de ambiente `DATABASE_URL`.
 
 O formato das requisições e das respostas da API não mudou. A estrutura das tabelas está descrita em `BANCO_DE_DADOS.md`.
