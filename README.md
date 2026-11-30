@@ -121,7 +121,7 @@ O serviço web usa PostgreSQL externo ao sistema de arquivos efêmero do Render.
 
 **Atenção:** o PostgreSQL Free do Render expira após 30 dias, tem limite de 1 GB e não oferece backups gerenciados. Faça cópias externas periódicas com pg_dump ou utilize um plano que atenda à necessidade de retenção. Consulte backend/BANCO_DE_DADOS.md antes de operar o banco.
 
-## Executar o frontend/
+## Executar o frontend
 
 Requisitos: Node.js 18 ou superior e npm.
 
