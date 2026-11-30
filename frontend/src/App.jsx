@@ -66,7 +66,7 @@ function GraficoBarras({ titulo, dados, percentual = true }) {
               type="category"
               dataKey="alternativa"
               width={135}
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 13 }}
             />
 
             <Tooltip
@@ -104,7 +104,7 @@ function GraficoEvolucao({ titulo, dados }) {
 
             <XAxis
               dataKey="periodo"
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 13 }}
             />
 
             <YAxis
@@ -432,8 +432,8 @@ function HomePage() {
             <h2>O que os dados nos mostram?</h2>
             <p>
               Confira os resultados da pesquisa sobre educação financeira
-              e inteligência artificial. A evolução diária inclui uma amostra
-              de demonstração; os demais indicadores consideram apenas respostas reais.
+              e inteligência artificial. A evolução diária inclui dados de demonstração; os demais indicadores
+              consideram apenas respostas reais.
             </p>
           </div>
 
