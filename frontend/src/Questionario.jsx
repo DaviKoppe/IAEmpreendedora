@@ -8,7 +8,6 @@ const API_BASE_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL || 'http://localhost:8000')
   : '';
 const API_URL = `${API_BASE_URL}/api/questionario/`;
-const CSRF_URL = `${API_BASE_URL}/api/csrf/`;
 
 const perguntas = [
   {
@@ -102,18 +101,6 @@ const respostasIniciais = {
   feedback: ''
 };
 
-// Obtém o cookie CSRF disponibilizado pelo Django.
-function obterCookie(nome) {
-  const valor = `; ${document.cookie}`;
-  const partes = valor.split(`; ${nome}=`);
-
-  if (partes.length === 2) {
-    return partes.pop().split(';').shift();
-  }
-
-  return null;
-}
-
 function Questionario({ onEnviado }) {
   const [respostas, setRespostas] = useState(respostasIniciais);
   const [enviando, setEnviando] = useState(false);
@@ -177,33 +164,12 @@ function Questionario({ onEnviado }) {
     setEnviando(true);
 
     try {
-      // Primeiro, solicita ao Django a criação do cookie CSRF.
-      const respostaCSRF = await fetch(CSRF_URL, {
-        method: 'GET',
-        credentials: 'include'
-      });
-
-      if (!respostaCSRF.ok) {
-        throw new Error('Não foi possível obter a proteção CSRF do servidor.');
-      }
-
-      // Recupera o token enviado pelo Django na resposta.
-      const dadosCSRF = await respostaCSRF.json();
-      const csrfToken = dadosCSRF.csrfToken;
-
-        if (!csrfToken) {
-        throw new Error(
-            'Não foi possível obter o token de segurança CSRF.'
-        );
-        }
-
-      // Envia as respostas com o token CSRF.
+      // O questionário é público e anônimo, sem sessão ou autenticação.
+      // Por isso, o envio não depende de uma etapa separada de obtenção de CSRF.
       const resposta = await fetch(API_URL, {
         method: 'POST',
-        credentials: 'include',
         headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': csrfToken
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify(respostas)
       });
